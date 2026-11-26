@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -15,29 +14,17 @@
       --text-main: #f4f4f5;
       --text-muted: #a1a1aa;
     }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    }
-
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
     body {
       background-color: var(--bg-color);
       color: var(--text-main);
       min-height: 100vh;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      overflow-x: hidden;
       transition: background 0.8s ease;
-      background-image: 
-        radial-gradient(circle at 15% 20%, rgba(168, 85, 247, 0.15), transparent 35%),
-        radial-gradient(circle at 85% 80%, rgba(6, 182, 212, 0.15), transparent 35%);
+      background-image: radial-gradient(circle at 15% 20%, rgba(168, 85, 247, 0.15), transparent 35%), radial-gradient(circle at 85% 80%, rgba(6, 182, 212, 0.15), transparent 35%);
     }
-
     .container {
       width: 90%;
       max-width: 720px;
@@ -50,7 +37,6 @@
       text-align: center;
       transition: all 0.5s ease;
     }
-
     .badge {
       display: inline-block;
       padding: 0.35rem 0.9rem;
@@ -63,9 +49,7 @@
       border: 1px solid rgba(6, 182, 212, 0.3);
       border-radius: 999px;
       margin-bottom: 1.2rem;
-      transition: all 0.5s ease;
     }
-
     h1 {
       font-size: 2.8rem;
       font-weight: 800;
@@ -74,177 +58,71 @@
       -webkit-text-fill-color: transparent;
       margin-bottom: 0.8rem;
     }
-
-    p.subtitle {
-      color: var(--text-muted);
-      font-size: 1.1rem;
-      line-height: 1.6;
-      margin-bottom: 2rem;
-    }
-
-    /* Terminal Penceresi */
-    .terminal {
-      background: #0d0d10;
-      border: 1px solid #27272a;
-      border-radius: 12px;
-      text-align: left;
-      overflow: hidden;
-      margin-bottom: 2rem;
-      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
-    }
-
-    .terminal-header {
-      background: #18181b;
-      padding: 0.6rem 1rem;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      border-bottom: 1px solid #27272a;
-    }
-
+    p.subtitle { color: var(--text-muted); font-size: 1.1rem; line-height: 1.6; margin-bottom: 2rem; }
+    .terminal { background: #0d0d10; border: 1px solid #27272a; border-radius: 12px; text-align: left; overflow: hidden; margin-bottom: 2rem; }
+    .terminal-header { background: #18181b; padding: 0.6rem 1rem; display: flex; align-items: center; gap: 0.5rem; border-bottom: 1px solid #27272a; }
     .dot { width: 12px; height: 12px; border-radius: 50%; }
     .dot.red { background: #ef4444; }
     .dot.yellow { background: #eab308; }
     .dot.green { background: #22c55e; }
-
-    .terminal-title {
-      margin-left: auto;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      font-family: monospace;
-    }
-
-    .terminal-body {
-      padding: 1.2rem;
-      font-family: 'Courier New', Courier, monospace;
-      font-size: 0.95rem;
-      color: #a5f3fc;
-      min-height: 130px;
-      line-height: 1.6;
-    }
-
-    .cursor {
-      display: inline-block;
-      width: 8px;
-      height: 16px;
-      background: var(--primary);
-      animation: blink 1s infinite;
-      vertical-align: middle;
-    }
-
-    @keyframes blink {
-      0%, 50% { opacity: 1; }
-      51%, 100% { opacity: 0; }
-    }
-
-    /* Butonlar */
-    .controls {
-      display: flex;
-      gap: 0.8rem;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
-    button {
-      padding: 0.8rem 1.3rem;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
-    }
-
+    .terminal-title { margin-left: auto; font-size: 0.75rem; color: var(--text-muted); font-family: monospace; }
+    .terminal-body { padding: 1.2rem; font-family: monospace; font-size: 0.95rem; color: #a5f3fc; min-height: 130px; line-height: 1.6; }
+    .cursor { display: inline-block; width: 8px; height: 16px; background: var(--primary); animation: blink 1s infinite; vertical-align: middle; }
+    @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+    .controls { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; }
+    button { padding: 0.8rem 1.3rem; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
     button:active { transform: scale(0.96); }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--primary), #7e22ce);
-      color: white;
-      box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      box-shadow: 0 6px 20px rgba(168, 85, 247, 0.6);
-    }
-
-    .btn-secondary {
-      background: #27272a;
-      color: var(--text-main);
-      border: 1px solid #3f3f46;
-    }
-
+    .btn-primary { background: linear-gradient(135deg, var(--primary), #7e22ce); color: white; }
+    .btn-secondary { background: #27272a; color: var(--text-main); border: 1px solid #3f3f46; }
     .btn-secondary:hover { background: #3f3f46; }
-
-    /* Lo-fi Modu Efekti */
     body.lofi-mode {
       --primary: #f43f5e;
       --secondary: #fb923c;
       --border-color: rgba(244, 63, 94, 0.5);
       background-color: #140912;
-      background-image: 
-        radial-gradient(circle at 20% 25%, rgba(244, 63, 94, 0.28), transparent 45%),
-        radial-gradient(circle at 80% 75%, rgba(251, 146, 60, 0.25), transparent 45%);
+      background-image: radial-gradient(circle at 20% 25%, rgba(244, 63, 94, 0.28), transparent 45%), radial-gradient(circle at 80% 75%, rgba(251, 146, 60, 0.25), transparent 45%);
     }
-
-    body.lofi-mode h1 {
-      background: linear-gradient(to right, #fb7185, #fdba74);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
+    body.lofi-mode h1 { background: linear-gradient(to right, #fb7185, #fdba74); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
   </style>
 </head>
 <body>
-
   <div class="container">
     <span class="badge">✨ Açık Kaynak AI // Akış Odaklı</span>
     <h1>Vibe Coding</h1>
-    <p class="subtitle">
-      Sözdizimine takılma, fikre odaklan. Açık kaynak yapay zeka ile her tıklamada yeni bir proje fikri üret, anında kodlamaya başla.
-    </p>
-
+    <p class="subtitle">Sözdizimine takılma, fikre odaklan. Açık kaynak yapay zeka ile her tıklamada yeni bir proje fikri üret, anında kodlamaya başla.</p>
     <div class="terminal">
       <div class="terminal-header">
-        <span class="dot red"></span>
-        <span class="dot yellow"></span>
-        <span class="dot green"></span>
+        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
         <span class="terminal-title">open-source-ai ~ zsh</span>
       </div>
-      <div class="terminal-body">
-        <span id="prompt-text"></span><span class="cursor"></span>
-      </div>
+      <div class="terminal-body"><span id="prompt-text"></span><span class="cursor"></span></div>
     </div>
-
     <div class="controls">
       <button class="btn-primary" id="new-vibe-btn">⚡ Yapay Zeka ile Üret</button>
       <button class="btn-secondary" id="copy-btn">📋 Kopyala</button>
       <button class="btn-secondary" id="theme-btn">🎧 Lo-Fi Modu: Kapalı</button>
     </div>
   </div>
-
   <script>
     const fallbackPrompts = [
       "Tek HTML dosyasında çalışan, tarayıcı hafızasını kullanan neon temalı bir kanban görev panosu tasarla.",
       "Web Audio API kullanarak klavye tuşlarıyla çalınabilen minimalist bir retro synthesizer arayüzü kodla.",
       "Sürükle-bırak ile çalışan, CSS Grid tabanlı canlı bir web arayüzü prototipi oluştur."
     ];
-
-    const promptTextEl = document.getElementById('prompt-text');
-    const newVibeBtn = document.getElementById('new-vibe-btn');
-    const copyBtn = document.getElementById('copy-btn');
-    const themeBtn = document.getElementById('theme-btn');
-
+    const promptTextEl = document.getElementById("prompt-text");
+    const newVibeBtn = document.getElementById("new-vibe-btn");
+    const copyBtn = document.getElementById("copy-btn");
+    const themeBtn = document.getElementById("theme-btn");
     let typingTimer;
     let currentCleanPrompt = "";
 
     function typeWriter(fullText, cleanPrompt, i = 0) {
       clearTimeout(typingTimer);
       currentCleanPrompt = cleanPrompt;
-      if (i === 0) promptTextEl.innerHTML = '';
-
+      if (i === 0) promptTextEl.innerHTML = "";
       if (i < fullText.length) {
-        const char = fullText.charAt(i) === '\n' ? '<br><br>' : fullText.charAt(i);
-        promptTextEl.innerHTML += char;
+        promptTextEl.innerHTML += fullText.charAt(i) === "\n" ? "<br><br>" : fullText.charAt(i);
         typingTimer = setTimeout(() => typeWriter(fullText, cleanPrompt, i + 1), 22);
       }
     }
@@ -254,22 +132,17 @@
       newVibeBtn.textContent = "⏳ AI Düşünüyor...";
       clearTimeout(typingTimer);
       promptTextEl.innerHTML = "> open-source-ai bağlanıyor...<br><br>✓ Yeni vibe coding fikri sentezleniyor...";
-
       try {
         const seed = Math.floor(Math.random() * 1000000);
-        const systemInstruction = "Sen yaratıcı bir yazılım mimarısın. Kullanıcının bir yapay zeka kodlama aracına (Cursor, Claude, ChatGPT vb.) yapıştırıp tek seferde etkileyici bir web uygulaması yaptırabileceği Türkçe, net ve yaratıcı bir 'vibe coding' proje promptu yaz. Sadece prompt metnini döndür, giriş veya açıklama yazma. Maksimum 2 cümle olsun.";
-        const url = `https://pollinations.ai{encodeURIComponent(systemInstruction)}?seed=${seed}&model=openai`;
-
-        const response = await fetch(url);
-        if (!response.ok) throw new Error("API yanıt vermedi");
-
-        const aiText = (await response.text()).trim().replace(/^["']|["']$/g, '');
-        const formatted = `> prompt: '${aiText}'\n✓ Açık kaynak AI tarafından üretildi. Kopyalayıp kodlamaya başla!`;
-        typeWriter(formatted, aiText);
-      } catch (error) {
-        const randomFallback = fallbackPrompts[Math.floor(Math.random() * fallbackPrompts.length)];
-        const formatted = `> prompt: '${randomFallback}'\n✓ Çevrimdışı yedek havuzdan getirildi.`;
-        typeWriter(formatted, randomFallback);
+        const promptQuery = "Sen yaratici bir yazilim mimarisin. Kullanicinin bir yapay zeka kodlama aracina yapistirip tek seferde etkileyici bir web uygulamasi yaptirabilecegi Turkce, net ve yaratici bir proje promptu yaz. Sadece prompt metnini dondur, giris yazma. Maksimum 2 cumle olsun.";
+        const apiUrl = "https://text.pollinations.ai/" + encodeURIComponent(promptQuery) + "?seed=" + seed;
+        const response = await fetch(apiUrl);
+        if (!response.ok) throw new Error("API hatasi");
+        const aiText = (await response.text()).trim().replace(/^["']|["']$/g, "");
+        typeWriter("> prompt: '" + aiText + "'\n✓ Açık kaynak AI tarafından üretildi. Kopyalayıp kodlamaya başla!", aiText);
+      } catch (e) {
+        const fallback = fallbackPrompts[Math.floor(Math.random() * fallbackPrompts.length)];
+        typeWriter("> prompt: '" + fallback + "'\n✓ Çevrimdışı yedek havuzdan getirildi.", fallback);
       } finally {
         newVibeBtn.disabled = false;
         newVibeBtn.textContent = "⚡ Yapay Zeka ile Üret";
@@ -277,23 +150,21 @@
     }
 
     generateAIPrompt();
-    newVibeBtn.addEventListener('click', generateAIPrompt);
+    newVibeBtn.addEventListener("click", generateAIPrompt);
 
-    copyBtn.addEventListener('click', () => {
+    copyBtn.addEventListener("click", () => {
       if (!currentCleanPrompt) return;
       navigator.clipboard.writeText(currentCleanPrompt);
-      const originalText = copyBtn.textContent;
       copyBtn.textContent = "✅ Kopyalandı!";
-      setTimeout(() => { copyBtn.textContent = originalText; }, 2000);
+      setTimeout(() => { copyBtn.textContent = "📋 Kopyala"; }, 2000);
     });
 
-    // --- Dahili Lo-Fi Müzik Motoru (Web Audio API) ---
     let audioCtx = null;
     let lofiInterval = null;
     let noiseNode = null;
+    let isLofiOn = false;
     let chordIndex = 0;
 
-    // Rahatlatıcı Jazz / Lo-Fi Akor Frekansları (Fmaj7 - Em7 - Dm7 - Cmaj7)
     const chords = [
       [174.61, 220.00, 261.63, 329.63],
       [164.81, 196.00, 246.94, 293.66],
@@ -308,70 +179,71 @@
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         const filter = audioCtx.createBiquadFilter();
-
-        osc.type = 'triangle';
+        osc.type = "triangle";
         osc.frequency.setValueAtTime(freq, now);
-
-        filter.type = 'lowpass';
+        filter.type = "lowpass";
         filter.frequency.setValueAtTime(650, now);
-
         gain.gain.setValueAtTime(0.001, now);
         gain.gain.exponentialRampToValueAtTime(0.035, now + 0.6);
-Kodu dikkatli kullanın.
-gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
-osc.connect(filter);
-filter.connect(gain);
-gain.connect(audioCtx.destination);
-osc.start(now);
-osc.stop(now + 3.5);
-});
-}
-function startRainAmbience() {
-const bufferSize = audioCtx.sampleRate * 2;
-const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-const data = buffer.getChannelData(0);
-for (let i = 0; i < bufferSize; i++) {
-data[i] = Math.random() * 2 - 1;
-}
-noiseNode = audioCtx.createBufferSource();
-noiseNode.buffer = buffer;
-noiseNode.loop = true;
-const filter = audioCtx.createBiquadFilter();
-filter.type = 'bandpass';
-filter.frequency.value = 800;
-const gain = audioCtx.createGain();
-gain.gain.value = 0.012;
-noiseNode.connect(filter);
-filter.connect(gain);
-gain.connect(audioCtx.destination);
-noiseNode.start();
-}
-function toggleLofiMusic(enable) {
-if (enable) {
-if (!audioCtx) {
-audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-}
-if (audioCtx.state === 'suspended') audioCtx.resume();
-startRainAmbience();
-playChord(chords[chordIndex]);
-lofiInterval = setInterval(() => {
-chordIndex = (chordIndex + 1) % chords.length;
-playChord(chords[chordIndex]);
-}, 3500);
-} else {
-clearInterval(lofiInterval);
-if (noiseNode) {
-noiseNode.stop();
-noiseNode.disconnect();
-noiseNode = null;
-}
-}
-}
-themeBtn.addEventListener('click', () => {
-document.body.classList.toggle('lofi-mode');
-const isLofi = document.body.classList.contains('lofi-mode');
-themeBtn.textContent = isLofi ? '🔥 Lo-Fi Modu: Açık' : '🎧 Lo-Fi Modu: Kapalı';
-toggleLofiMusic(isLofi);
-});
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 3.5);
+      });
+    }
 
+    function startRainAmbience() {
+      if (noiseNode) return;
+      const bufferSize = audioCtx.sampleRate * 2;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+      noiseNode = audioCtx.createBufferSource();
+      noiseNode.buffer = buffer;
+      noiseNode.loop = true;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.value = 800;
+      const gain = audioCtx.createGain();
+      gain.gain.value = 0.012;
+      noiseNode.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noiseNode.start();
+    }
 
+    function stopRainAmbience() {
+      if (noiseNode) {
+        try { noiseNode.stop(); } catch (e) {}
+        noiseNode.disconnect();
+        noiseNode = null;
+      }
+    }
+
+    function toggleLofiMusic(enable) {
+      clearInterval(lofiInterval);
+      if (enable) {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        startRainAmbience();
+        playChord(chords[chordIndex]);
+        lofiInterval = setInterval(() => {
+          chordIndex = (chordIndex + 1) % chords.length;
+          playChord(chords[chordIndex]);
+        }, 3600);
+      } else {
+        stopRainAmbience();
+      }
+    }
+
+    themeBtn.addEventListener("click", () => {
+      isLofiOn = !isLofiOn;
+      document.body.classList.toggle("lofi-mode", isLofiOn);
+      themeBtn.textContent = isLofiOn ? "🎧 Lo-Fi Modu: Açık" : "🎧 Lo-Fi Modu: Kapalı";
+      toggleLofiMusic(isLofiOn);
+    });
+  </script>
+</body>
+</html>
