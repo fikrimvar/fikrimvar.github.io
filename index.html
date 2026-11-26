@@ -69,23 +69,27 @@
       const country = countries[index];
       cardEl.innerHTML = "<p>Açık kaynak veriler getiriliyor...</p>";
       try {
-        const res = await fetch("https://wikipedia.org" + encodeURIComponent(country.wiki));
+        const apiUrl = `https://tr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(country.wiki)}`;
+        const res = await fetch(apiUrl);
+        if (!res.ok) throw new Error("Wikipedia yanıtı alınamadı");
         const data = await res.json();
-        const flagUrl = "https://flagcdn.com" + country.code.toLowerCase() + ".png";
+        const flagUrl = `https://flagcdn.com/w80/${country.code.toLowerCase()}.png`;
+        const wikiPageUrl = data.content_urls?.desktop?.page || `https://tr.wikipedia.org/wiki/${encodeURIComponent(country.wiki)}`;
+
         cardEl.innerHTML = `
           <div class="card-header">
-            <img src="${flagUrl}" alt="${country.name}" />
+            <img src="${flagUrl}" alt="${country.name} bayrağı" />
             <h2>${country.name} Mutfağı</h2>
           </div>
-          <p>${data.extract}</p>
-          <a class="wiki-link" href="${data.content_urls.desktop.page}" target="_blank">📖 Tüm yemek listesini ve detayları gör →</a>
+          <p>${data.extract || "Özet metin bulunamadı."}</p>
+          <a class="wiki-link" href="${wikiPageUrl}" target="_blank" rel="noopener noreferrer">📖 Tüm yemek listesini ve detayları gör →</a>
         `;
       } catch (e) {
         cardEl.innerHTML = "<p>Veri alınamadı, lütfen tekrar deneyin.</p>";
       }
     }
 
-    selectEl.addEventListener("change", (e) => loadCuisine(e.target.value));
+    selectEl.addEventListener("change", (e) => loadCuisine(Number(e.target.value)));
     randomBtn.addEventListener("click", () => {
       const rand = Math.floor(Math.random() * countries.length);
       selectEl.value = rand;
