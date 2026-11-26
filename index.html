@@ -1,6 +1,4 @@
-Şu anki kodda sadece arka plan renkleri değişir, müzik çalmaz; ancak tarayıcının dahili ses motorunu (Web Audio API) kullanarak harici bir dosyaya ihtiyaç duymadan gerçek, kesintisiz bir Lo-Fi ambiyans müziği ekleyebiliriz.
-Aşağıdaki güncel kodda 🎧 Lo-Fi Modu butonuna bastığınızda hem arka plan sıcak gün batımı renklerine döner hem de kod yazarken odaklanmanızı sağlayacak yumuşak Lo-Fi akorları ve yağmur/plak çıtırtısı efekti otomatik olarak çalmaya başlar.
-html
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -377,12 +375,3 @@ toggleLofiMusic(isLofi);
 });
 
 
-
-### Bu Kodda Neler Var?
-*   **Harici MP3 Gerektirmez:** Müziği doğrudan tarayıcının ses çipi üretir; telif sorunu yaşanmaz ve internet yavaşlasa bile müzik kesilmez.
-*   **Arka Plan + Ses Senkronu:** **Lo-Fi Modu** açıldığında arka plan sıcak gece/gün batımı tonlarına geçiş yaparken aynı anda yumuşak caz akorları ve hafif yağmur sesi devreye girer; kapatıldığında müzik durur ve renkler eski haline döner.
-*   **Düzeltilmiş AI Bağlantısı:** Önceki mesajdaki bağlantı adresi tam olarak `https://text.pollinations.ai/...` şeklinde düzeltildi; artık her tıklamada canlı açık kaynak AI prompt üretir.
-
-<FollowUp>
-  Sayfaya **ses seviyesi kaydırıcısı (volume slider)** veya **farklı müzik türleri** (örneğin yağmur sesi, synthwave ritmi) eklememi ister misiniz?
-</FollowUp>
