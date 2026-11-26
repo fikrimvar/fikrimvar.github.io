@@ -1,3 +1,6 @@
+Şu anki kodda sadece arka plan renkleri değişir, müzik çalmaz; ancak tarayıcının dahili ses motorunu (Web Audio API) kullanarak harici bir dosyaya ihtiyaç duymadan gerçek, kesintisiz bir Lo-Fi ambiyans müziği ekleyebiliriz.
+Aşağıdaki güncel kodda 🎧 Lo-Fi Modu butonuna bastığınızda hem arka plan sıcak gün batımı renklerine döner hem de kod yazarken odaklanmanızı sağlayacak yumuşak Lo-Fi akorları ve yağmur/plak çıtırtısı efekti otomatik olarak çalmaya başlar.
+html
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -7,7 +10,7 @@
   <style>
     :root {
       --bg-color: #09090b;
-      --card-bg: rgba(24, 24, 27, 0.7);
+      --card-bg: rgba(24, 24, 27, 0.75);
       --border-color: rgba(168, 85, 247, 0.3);
       --primary: #a855f7;
       --secondary: #06b6d4;
@@ -31,6 +34,7 @@
       align-items: center;
       justify-content: center;
       overflow-x: hidden;
+      transition: background 0.8s ease;
       background-image: 
         radial-gradient(circle at 15% 20%, rgba(168, 85, 247, 0.15), transparent 35%),
         radial-gradient(circle at 85% 80%, rgba(6, 182, 212, 0.15), transparent 35%);
@@ -46,7 +50,7 @@
       backdrop-filter: blur(12px);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
       text-align: center;
-      transition: all 0.4s ease;
+      transition: all 0.5s ease;
     }
 
     .badge {
@@ -61,6 +65,7 @@
       border: 1px solid rgba(6, 182, 212, 0.3);
       border-radius: 999px;
       margin-bottom: 1.2rem;
+      transition: all 0.5s ease;
     }
 
     h1 {
@@ -99,11 +104,7 @@
       border-bottom: 1px solid #27272a;
     }
 
-    .dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
     .dot.red { background: #ef4444; }
     .dot.yellow { background: #eab308; }
     .dot.green { background: #22c55e; }
@@ -156,14 +157,8 @@
       transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
     }
 
-    button:active {
-      transform: scale(0.96);
-    }
-
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
+    button:active { transform: scale(0.96); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
 
     .btn-primary {
       background: linear-gradient(135deg, var(--primary), #7e22ce);
@@ -181,18 +176,23 @@
       border: 1px solid #3f3f46;
     }
 
-    .btn-secondary:hover {
-      background: #3f3f46;
-    }
+    .btn-secondary:hover { background: #3f3f46; }
 
     /* Lo-fi Modu Efekti */
     body.lofi-mode {
       --primary: #f43f5e;
       --secondary: #fb923c;
-      --border-color: rgba(244, 63, 94, 0.4);
+      --border-color: rgba(244, 63, 94, 0.5);
+      background-color: #140912;
       background-image: 
-        radial-gradient(circle at 20% 30%, rgba(244, 63, 94, 0.18), transparent 40%),
-        radial-gradient(circle at 80% 70%, rgba(251, 146, 60, 0.18), transparent 40%);
+        radial-gradient(circle at 20% 25%, rgba(244, 63, 94, 0.28), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(251, 146, 60, 0.25), transparent 45%);
+    }
+
+    body.lofi-mode h1 {
+      background: linear-gradient(to right, #fb7185, #fdba74);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
   </style>
 </head>
@@ -278,29 +278,111 @@
       }
     }
 
-    // Sayfa açıldığında ilk AI promptunu üret
     generateAIPrompt();
-
-    // Yeni prompt butonu
     newVibeBtn.addEventListener('click', generateAIPrompt);
 
-    // Kopyala butonu
     copyBtn.addEventListener('click', () => {
       if (!currentCleanPrompt) return;
       navigator.clipboard.writeText(currentCleanPrompt);
       const originalText = copyBtn.textContent;
       copyBtn.textContent = "✅ Kopyalandı!";
-      setTimeout(() => {
-        copyBtn.textContent = originalText;
-      }, 2000);
+      setTimeout(() => { copyBtn.textContent = originalText; }, 2000);
     });
 
-    // Tema değiştirici
-    themeBtn.addEventListener('click', () => {
-      document.body.classList.toggle('lofi-mode');
-      const isLofi = document.body.classList.contains('lofi-mode');
-      themeBtn.textContent = isLofi ? '🔥 Lo-Fi Modu: Açık' : '🎧 Lo-Fi Modu: Kapalı';
-    });
-  </script>
-</body>
-</html>
+    // --- Dahili Lo-Fi Müzik Motoru (Web Audio API) ---
+    let audioCtx = null;
+    let lofiInterval = null;
+    let noiseNode = null;
+    let chordIndex = 0;
+
+    // Rahatlatıcı Jazz / Lo-Fi Akor Frekansları (Fmaj7 - Em7 - Dm7 - Cmaj7)
+    const chords = [
+      [174.61, 220.00, 261.63, 329.63],
+      [164.81, 196.00, 246.94, 293.66],
+      [146.83, 174.61, 220.00, 261.63],
+      [130.81, 164.81, 196.00, 246.94]
+    ];
+
+    function playChord(freqs) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      freqs.forEach(freq => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(650, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.035, now + 0.6);
+Kodu dikkatli kullanın.
+gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+osc.connect(filter);
+filter.connect(gain);
+gain.connect(audioCtx.destination);
+osc.start(now);
+osc.stop(now + 3.5);
+});
+}
+function startRainAmbience() {
+const bufferSize = audioCtx.sampleRate * 2;
+const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+const data = buffer.getChannelData(0);
+for (let i = 0; i < bufferSize; i++) {
+data[i] = Math.random() * 2 - 1;
+}
+noiseNode = audioCtx.createBufferSource();
+noiseNode.buffer = buffer;
+noiseNode.loop = true;
+const filter = audioCtx.createBiquadFilter();
+filter.type = 'bandpass';
+filter.frequency.value = 800;
+const gain = audioCtx.createGain();
+gain.gain.value = 0.012;
+noiseNode.connect(filter);
+filter.connect(gain);
+gain.connect(audioCtx.destination);
+noiseNode.start();
+}
+function toggleLofiMusic(enable) {
+if (enable) {
+if (!audioCtx) {
+audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+if (audioCtx.state === 'suspended') audioCtx.resume();
+startRainAmbience();
+playChord(chords[chordIndex]);
+lofiInterval = setInterval(() => {
+chordIndex = (chordIndex + 1) % chords.length;
+playChord(chords[chordIndex]);
+}, 3500);
+} else {
+clearInterval(lofiInterval);
+if (noiseNode) {
+noiseNode.stop();
+noiseNode.disconnect();
+noiseNode = null;
+}
+}
+}
+themeBtn.addEventListener('click', () => {
+document.body.classList.toggle('lofi-mode');
+const isLofi = document.body.classList.contains('lofi-mode');
+themeBtn.textContent = isLofi ? '🔥 Lo-Fi Modu: Açık' : '🎧 Lo-Fi Modu: Kapalı';
+toggleLofiMusic(isLofi);
+});
+
+
+
+### Bu Kodda Neler Var?
+*   **Harici MP3 Gerektirmez:** Müziği doğrudan tarayıcının ses çipi üretir; telif sorunu yaşanmaz ve internet yavaşlasa bile müzik kesilmez.
+*   **Arka Plan + Ses Senkronu:** **Lo-Fi Modu** açıldığında arka plan sıcak gece/gün batımı tonlarına geçiş yaparken aynı anda yumuşak caz akorları ve hafif yağmur sesi devreye girer; kapatıldığında müzik durur ve renkler eski haline döner.
+*   **Düzeltilmiş AI Bağlantısı:** Önceki mesajdaki bağlantı adresi tam olarak `https://text.pollinations.ai/...` şeklinde düzeltildi; artık her tıklamada canlı açık kaynak AI prompt üretir.
+
+<FollowUp>
+  Sayfaya **ses seviyesi kaydırıcısı (volume slider)** veya **farklı müzik türleri** (örneğin yağmur sesi, synthwave ritmi) eklememi ister misiniz?
+</FollowUp>
