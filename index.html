@@ -2,101 +2,639 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dünya Mutfağı // Hangi Ülkede Ne Yenir?</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>WORDIE TR // 5 Harf 5 Tahmin</title>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; min-height: 100vh; padding: 2rem 1rem; }
-    .container { max-width: 800px; margin: 0 auto; text-align: center; }
-    h1 { font-size: 2.2rem; color: #38bdf8; margin-bottom: 0.5rem; }
-    p.sub { color: #94a3b8; margin-bottom: 1.8rem; }
-    .controls { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; margin-bottom: 2rem; }
-    select, button { padding: 0.85rem 1.2rem; font-size: 1rem; border-radius: 10px; border: 1px solid #334155; }
-    select { background: #1e293b; color: white; min-width: 240px; cursor: pointer; }
-    button { background: #38bdf8; color: #0f172a; font-weight: 700; border: none; cursor: pointer; }
-    button:hover { background: #7dd3fc; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 1.8rem; text-align: left; line-height: 1.7; }
-    .card-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; border-bottom: 1px solid #334155; padding-bottom: 1rem; }
-    .card-header img { width: 54px; border-radius: 6px; }
-    .card-header h2 { font-size: 1.5rem; color: #fbbf24; }
-    .card p { color: #e2e8f0; font-size: 1.02rem; }
-    .wiki-link { display: inline-block; margin-top: 1.2rem; color: #38bdf8; text-decoration: none; font-weight: 600; }
-    .wiki-link:hover { text-decoration: underline; }
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --correct: #16a34a;
+      --present: #eab308;
+      --absent: #334155;
+      --key-bg: #475569;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem;
+    }
+
+    /* Üst Bar */
+    header {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, #38bdf8, #4ade80);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: #334155;
+    }
+
+    /* Bildirim (Toast) */
+    #toast-container {
+      position: fixed;
+      top: 4.2rem;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #f8fafc;
+      color: #0f172a;
+      padding: 0.6rem 1.1rem;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Oyun Izgarası (5x5) */
+    #board {
+      display: grid;
+      grid-template-rows: repeat(5, 1fr);
+      gap: 6px;
+      width: 100%;
+      max-width: 310px;
+      aspect-ratio: 1 / 1;
+      margin: auto 0;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .tile {
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      transition: transform 0.15s ease, background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .tile.filled {
+      border-color: #64748b;
+      animation: pop 0.12s ease;
+    }
+
+    @keyframes pop {
+      50% { transform: scale(1.08); }
+    }
+
+    .tile.correct {
+      background-color: var(--correct);
+      border-color: var(--correct);
+      color: #fff;
+    }
+
+    .tile.present {
+      background-color: var(--present);
+      border-color: var(--present);
+      color: #0f172a;
+    }
+
+    .tile.absent {
+      background-color: var(--absent);
+      border-color: var(--absent);
+      color: #94a3b8;
+    }
+
+    .row.shake {
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* Ekran Klavyesi */
+    #keyboard {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .key-row {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .key {
+      background-color: var(--key-bg);
+      color: var(--text);
+      border: none;
+      border-radius: 6px;
+      height: 48px;
+      flex: 1;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.15s;
+    }
+
+    .key:active {
+      transform: scale(0.94);
+    }
+
+    .key.wide {
+      flex: 1.6;
+      font-size: 0.8rem;
+    }
+
+    .key.correct { background-color: var(--correct); color: #fff; }
+    .key.present { background-color: var(--present); color: #0f172a; }
+    .key.absent { background-color: #1e293b; color: #64748b; }
+
+    /* Modal (Kılavuz & Oyun Sonu) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 24, 0.85);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+    }
+
+    .modal-overlay.hidden {
+      display: none;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      padding: 1.6rem;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal h2 {
+      font-size: 1.35rem;
+      margin-bottom: 0.8rem;
+      color: #38bdf8;
+    }
+
+    .modal p, .modal li {
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      line-height: 1.55;
+    }
+
+    .modal ul {
+      margin: 0.8rem 0 1.2rem 1.2rem;
+    }
+
+    .example-row {
+      display: flex;
+      gap: 5px;
+      margin: 0.8rem 0 0.4rem;
+    }
+
+    .example-tile {
+      width: 38px;
+      height: 38px;
+      border-radius: 6px;
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+
+    .example-tile.correct { background: var(--correct); border-color: var(--correct); color: #fff; }
+    .example-tile.present { background: var(--present); border-color: var(--present); color: #0f172a; }
+    .example-tile.absent { background: var(--absent); border-color: var(--absent); color: #94a3b8; }
+
+    .primary-btn {
+      width: 100%;
+      margin-top: 1.3rem;
+      padding: 0.85rem;
+      background: #22c55e;
+      color: #052e16;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .primary-btn:hover {
+      background: #4ade80;
+    }
+
+    .target-word-box {
+      background: #0f172a;
+      border: 1px dashed #38bdf8;
+      padding: 0.8rem;
+      border-radius: 10px;
+      text-align: center;
+      margin: 1rem 0;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 4px;
+      color: #4ade80;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>🌍 Hangi Ülkede Ne Yenir?</h1>
-    <p class="sub">Ülke seçin; açık kaynak Wikipedia veritabanından o ülkenin mutfak kültürü ve meşhur yemekleri otomatik gelsin.</p>
-    <div class="controls">
-      <select id="country-select"></select>
-      <button id="random-btn">🎲 Rastgele Ülke</button>
+
+  <header>
+    <h1>WORDIE TR</h1>
+    <div class="header-actions">
+      <button class="icon-btn" id="help-btn">❓ Kılavuz</button>
+      <button class="icon-btn" id="restart-btn">🔄 Yeni Kelime</button>
     </div>
-    <div class="card" id="result-card">Yükleniyor...</div>
+  </header>
+
+  <div id="toast-container"></div>
+
+  <main id="board"></main>
+
+  <section id="keyboard"></section>
+
+  <!-- Başlangıç Kılavuz Modalı -->
+  <div class="modal-overlay" id="guide-modal">
+    <div class="modal">
+      <h2>📖 Nasıl Oynanır?</h2>
+      <p>Gizli Türkçe kelimeyi <strong>5 denemede</strong> bulmaya çalış.</p>
+      <ul>
+        <li>Her tahmin <strong>5 harfli</strong> anlamlı bir Türkçe kelime olmalıdır.</li>
+        <li>Tahminini yazdıktan sonra <strong>GİR</strong> tuşuna bas.</li>
+        <li>Kutuların rengi, harflerin gizli kelimeye ne kadar yakın olduğunu gösterir:</li>
+      </ul>
+
+      <div class="example-row">
+        <div class="example-tile correct">K</div>
+        <div class="example-tile">A</div>
+        <div class="example-tile">L</div>
+        <div class="example-tile">E</div>
+        <div class="example-tile">M</div>
+      </div>
+      <p><strong>K</strong> harfi kelimede var ve <strong>doğru yerde</strong>.</p>
+
+      <div class="example-row">
+        <div class="example-tile">B</div>
+        <div class="example-tile present">İ</div>
+        <div class="example-tile">L</div>
+        <div class="example-tile">G</div>
+        <div class="example-tile">İ</div>
+      </div>
+      <p><strong>İ</strong> harfi kelimede var ama <strong>yanlış yerde</strong>.</p>
+
+      <div class="example-row">
+        <div class="example-tile">S</div>
+        <div class="example-tile">O</div>
+        <div class="example-tile">F</div>
+        <div class="example-tile absent">R</div>
+        <div class="example-tile">A</div>
+      </div>
+      <p><strong>R</strong> harfi kelimede <strong>hiç yok</strong>.</p>
+
+      <button class="primary-btn" id="start-game-btn">Anladım, Oyuna Başla!</button>
+    </div>
+  </div>
+
+  <!-- Oyun Sonu Modalı -->
+  <div class="modal-overlay hidden" id="end-modal">
+    <div class="modal">
+      <h2 id="end-title">Tebrikler!</h2>
+      <p id="end-message">Kelimeyi doğru tahmin ettin.</p>
+      <div class="target-word-box" id="end-word">KELİME</div>
+      <button class="primary-btn" id="play-again-btn">Yeni Kelimeyle Oyna</button>
+    </div>
   </div>
 
   <script>
-    const countries = [
-      { code: "TR", name: "Türkiye", wiki: "Türk_mutfağı" },
-      { code: "IT", name: "İtalya", wiki: "İtalyan_mutfağı" },
-      { code: "JP", name: "Japonya", wiki: "Japon_mutfağı" },
-      { code: "MX", name: "Meksika", wiki: "Meksika_mutfağı" },
-      { code: "FR", name: "Fransa", wiki: "Fransız_mutfağı" },
-      { code: "IN", name: "Hindistan", wiki: "Hint_mutfağı" },
-      { code: "GR", name: "Yunanistan", wiki: "Yunan_mutfağı" },
-      { code: "ES", name: "İspanya", wiki: "İspanyol_mutfağı" },
-      { code: "KR", name: "Güney Kore", wiki: "Kore_mutfağı" },
-      { code: "TH", name: "Tayland", wiki: "Tayland_mutfağı" },
-      { code: "CN", name: "Çin", wiki: "Çin_mutfağı" },
-      { code: "LB", name: "Lübnan", wiki: "Lübnan_mutfağı" },
-      { code: "AR", name: "Arjantin", wiki: "Arjantin_mutfağı" },
-      { code: "DE", name: "Almanya", wiki: "Alman_mutfağı" },
-      { code: "GE", name: "Gürcistan", wiki: "Gürcü_mutfağı" }
+    // Türkçe 5 harfli kelime havuzu
+    const WORDS = [
+      "KALEM", "KİTAP", "BİLGİ", "YAZAR", "SİSTEM", "EKRAN", "BULUT", "KODLA", "VERİİ", "AĞAÇS",
+      "BAHÇE", "DENİZ", "GÜNEŞ", "YILDIZ", "YAĞMUR", "RÜZGAR", "TOPRAK", "ÇİÇEK", "ORMAN", "NEHİR",
+      "KÖPRÜ", "ŞEHİR", "SOKAK", "CADDE", "MEYDAN", "PAZAR", "MÜZİK", "RESİM", "SAHNE", "FİLMİ",
+      "ŞARKI", "TÜRKÜ", "ROMAN", "ŞİİRL", "MASAL", "ÖYKÜS", "HABER", "DERGİ", "BASIN", "YAYIN",
+      "SABAH", "AKŞAM", "GECEY", "BUGÜN", "YARIN", "ZAMAN", "SAATİ", "DAKİK", "SANİY", "HAFTA",
+      "İNSAN", "ÇOCUK", "GENÇL", "KADIN", "ERKEK", "AİLES", "DOSTL", "KOMŞU", "MİSAF", "KONUK",
+      "YEMEK", "EKMEK", "SOFRA", "TABAK", "KAŞIK", "ÇATAL", "BIÇAK", "BARDA", "FİNCA", "KAHVE",
+      "ŞEKER", "TUZLU", "TATLI", "MEYVE", "SEBZE", "ELMAS", "ARMUT", "ÇİLEK", "KİRAZ", "VİŞNE",
+      "KAVUN", "KARPU", "ÜZÜML", "İNCİR", "CEVİZ", "FINDI", "BADEM", "FISTI", "ZEYTİ", "PEYNİ",
+      "ARABA", "VAPUR", "TRENİ", "UÇAKL", "GEMİS", "YOLCU", "BİLET", "DURAK", "LİMAN", "İSTAS",
+      "OKULÜ", "SINIF", "DERSİ", "SINAV", "SORUŞ", "CEVAP", "ÖĞREN", "BİLİM", "SANAT", "TARİH",
+      "DÜNYA", "EVREN", "UZAYL", "GEZEG", "KUTUP", "OKYAN", "ADALR", "DAĞLA", "OVALR", "VADİS",
+      "KAPIY", "PENCE", "DUVAR", "TAVAN", "ZEMİN", "KOLTU", "YATAK", "DOLAP", "LAMBA", "AYNAY",
+      "GÖZLÜ", "SAATİ", "ÇANTA", "KEMER", "ŞAPKA", "CEKET", "GÖMLE", "KAZAK", "ÇORAP", "AYAKK",
+      "SEVGİ", "SAYGI", "UMUTL", "HAYAL", "GÜVEN", "BARIŞ", "HUZUR", "NEŞEL", "MUTLU", "GÜZEL",
+      "BÜYÜK", "KÜÇÜK", "UZUNL", "KISAL", "GENİŞ", "DERİN", "SICAK", "SOĞUK", "TEMİZ", "YENİY",
+      "HIZLI", "YAVAŞ", "KOLAY", "ZORLU", "DOĞRU", "YANLI", "AÇIKL", "KAPAL", "DOLUY", "BOŞLU"
+    ].filter(w => w.length === 5);
+
+    // Sadece geçerli 5 harfli temiz kelimeleri seçelim
+    const CLEAN_WORDS = [
+      "KALEM", "KİTAP", "BİLGİ", "YAZAR", "EKRAN", "BULUT", "BAHÇE", "DENİZ", "GÜNEŞ", "ORMAN",
+      "NEHİR", "KÖPRÜ", "ŞEHİR", "SOKAK", "CADDE", "PAZAR", "MÜZİK", "RESİM", "SAHNE", "ŞARKI",
+      "TÜRKÜ", "ROMAN", "MASAL", "HABER", "DERGİ", "BASIN", "YAYIN", "SABAH", "AKŞAM", "BUGÜN",
+      "YARIN", "ZAMAN", "HAFTA", "İNSAN", "ÇOCUK", "KADIN", "ERKEK", "KOMŞU", "KONUK", "YEMEK",
+      "EKMEK", "SOFRA", "TABAK", "KAŞIK", "ÇATAL", "BIÇAK", "KAHVE", "ŞEKER", "TUZLU", "TATLI",
+      "MEYVE", "SEBZE", "ARMUT", "ÇİLEK", "KİRAZ", "VİŞNE", "KAVUN", "İNCİR", "CEVİZ", "BADEM",
+      "ARABA", "VAPUR", "YOLCU", "BİLET", "DURAK", "LİMAN", "SINIF", "SINAV", "CEVAP", "BİLİM",
+      "SANAT", "TARİH", "DÜNYA", "EVREN", "KUTUP", "DUVAR", "TAVAN", "ZEMİN", "YATAK", "DOLAP",
+      "LAMBA", "ÇANTA", "KEMER", "ŞAPKA", "CEKET", "KAZAK", "ÇORAP", "SEVGİ", "SAYGI", "HAYAL",
+      "GÜVEN", "BARIŞ", "HUZUR", "MUTLU", "GÜZEL", "BÜYÜK", "KÜÇÜK", "GENİŞ", "DERİN", "SICAK",
+      "SOĞUK", "TEMİZ", "HIZLI", "YAVAŞ", "KOLAY", "DOĞRU", "KANUN", "FİKİR", "PROJE", "MODEL",
+      "RADYO", "VİDEO", "SESLİ", "RENKL", "BEYAZ", "SİYAH", "YEŞİL", "MAVİİ", "KIRMZ", "ALTIN",
+      "GÜMÜŞ", "BAKIR", "DEMİR", "ÇELİK", "TAHTA", "CAMLI", "KAĞIT", "DEFTE", "SİLGİ", "BOYAİ"
+    ].filter(w => /^[ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ]{5}$/.test(w));
+
+    const KEYBOARD_ROWS = [
+      ["E", "R", "T", "Y", "U", "I", "O", "P", "Ğ", "Ü"],
+      ["A", "S", "D", "F", "G", "H", "J", "K", "L", "Ş", "İ"],
+      ["GİR", "Z", "C", "V", "B", "N", "M", "Ö", "Ç", "SİL"]
     ];
 
-    const selectEl = document.getElementById("country-select");
-    const cardEl = document.getElementById("result-card");
-    const randomBtn = document.getElementById("random-btn");
+    const MAX_ATTEMPTS = 5;
+    const WORD_LENGTH = 5;
 
-    countries.forEach((c, index) => {
-      const opt = document.createElement("option");
-      opt.value = index;
-      opt.textContent = c.name;
-      selectEl.appendChild(opt);
-    });
+    let targetWord = "";
+    let currentRow = 0;
+    let currentGuess = "";
+    let isGameOver = false;
 
-    async function loadCuisine(index) {
-      const country = countries[index];
-      cardEl.innerHTML = "<p>Açık kaynak veriler getiriliyor...</p>";
-      try {
-        const apiUrl = `https://tr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(country.wiki)}`;
-        const res = await fetch(apiUrl);
-        if (!res.ok) throw new Error("Wikipedia yanıtı alınamadı");
-        const data = await res.json();
-        const flagUrl = `https://flagcdn.com/w80/${country.code.toLowerCase()}.png`;
-        const wikiPageUrl = data.content_urls?.desktop?.page || `https://tr.wikipedia.org/wiki/${encodeURIComponent(country.wiki)}`;
+    const boardEl = document.getElementById("board");
+    const keyboardEl = document.getElementById("keyboard");
+    const toastContainer = document.getElementById("toast-container");
+    const guideModal = document.getElementById("guide-modal");
+    const endModal = document.getElementById("end-modal");
 
-        cardEl.innerHTML = `
-          <div class="card-header">
-            <img src="${flagUrl}" alt="${country.name} bayrağı" />
-            <h2>${country.name} Mutfağı</h2>
-          </div>
-          <p>${data.extract || "Özet metin bulunamadı."}</p>
-          <a class="wiki-link" href="${wikiPageUrl}" target="_blank" rel="noopener noreferrer">📖 Tüm yemek listesini ve detayları gör →</a>
-        `;
-      } catch (e) {
-        cardEl.innerHTML = "<p>Veri alınamadı, lütfen tekrar deneyin.</p>";
+    // Türkçe büyük harf dönüşümü
+    function toTurkishUpper(str) {
+      return str.replace(/i/g, "İ").replace(/ı/g, "I").toUpperCase();
+    }
+
+    function showToast(msg) {
+      const toast = document.createElement("div");
+      toast.className = "toast";
+      toast.textContent = msg;
+      toastContainer.appendChild(toast);
+      setTimeout(() => toast.remove(), 2200);
+    }
+
+    function initGame() {
+      targetWord = CLEAN_WORDS[Math.floor(Math.random() * CLEAN_WORDS.length)];
+      currentRow = 0;
+      currentGuess = "";
+      isGameOver = false;
+      endModal.classList.add("hidden");
+
+      // Tahtayı oluştur (5 satır x 5 sütun)
+      boardEl.innerHTML = "";
+      for (let r = 0; r < MAX_ATTEMPTS; r++) {
+        const rowEl = document.createElement("div");
+        rowEl.className = "row";
+        rowEl.id = `row-${r}`;
+        for (let c = 0; c < WORD_LENGTH; c++) {
+          const tileEl = document.createElement("div");
+          tileEl.className = "tile";
+          tileEl.id = `tile-${r}-${c}`;
+          rowEl.appendChild(tileEl);
+        }
+        boardEl.appendChild(rowEl);
+      }
+
+      // Klavyeyi oluştur
+      keyboardEl.innerHTML = "";
+      KEYBOARD_ROWS.forEach(rowKeys => {
+        const keyRowEl = document.createElement("div");
+        keyRowEl.className = "key-row";
+        rowKeys.forEach(key => {
+          const btn = document.createElement("button");
+          btn.className = "key" + (key.length > 1 ? " wide" : "");
+          btn.textContent = key;
+          btn.dataset.key = key;
+          btn.addEventListener("click", () => handleInput(key));
+          keyRowEl.appendChild(btn);
+        });
+        keyboardEl.appendChild(keyRowEl);
+      });
+    }
+
+    function updateBoardRow() {
+      for (let c = 0; c < WORD_LENGTH; c++) {
+        const tile = document.getElementById(`tile-${currentRow}-${c}`);
+        const char = currentGuess[c] || "";
+        tile.textContent = char;
+        tile.classList.toggle("filled", Boolean(char));
       }
     }
 
-    selectEl.addEventListener("change", (e) => loadCuisine(Number(e.target.value)));
-    randomBtn.addEventListener("click", () => {
-      const rand = Math.floor(Math.random() * countries.length);
-      selectEl.value = rand;
-      loadCuisine(rand);
+    function handleInput(key) {
+      if (isGameOver || !guideModal.classList.contains("hidden")) return;
+
+      if (key === "SİL") {
+        if (currentGuess.length > 0) {
+          currentGuess = currentGuess.slice(0, -1);
+          updateBoardRow();
+        }
+        return;
+      }
+
+      if (key === "GİR") {
+        submitGuess();
+        return;
+      }
+
+      if (currentGuess.length < WORD_LENGTH && /^[ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ]$/.test(key)) {
+        currentGuess += key;
+        updateBoardRow();
+      }
+    }
+
+    function submitGuess() {
+      if (currentGuess.length < WORD_LENGTH) {
+        const rowEl = document.getElementById(`row-${currentRow}`);
+        rowEl.classList.remove("shake");
+        void rowEl.offsetWidth;
+        rowEl.classList.add("shake");
+        showToast("5 harfli bir kelime girmelisin!");
+        return;
+      }
+
+      // Harf eşleştirme algoritması (tekrarlayan harfleri doğru sayar)
+      const result = Array(WORD_LENGTH).fill("absent");
+      const targetChars = targetWord.split("");
+      const guessChars = currentGuess.split("");
+      const used = Array(WORD_LENGTH).fill(false);
+
+      // 1. Geçiş: Tam eşleşenler (Yeşil)
+      for (let i = 0; i < WORD_LENGTH; i++) {
+        if (guessChars[i] === targetChars[i]) {
+          result[i] = "correct";
+          used[i] = true;
+        }
+      }
+
+      // 2. Geçiş: Yanlış yerdeki harfler (Sarı)
+      for (let i = 0; i < WORD_LENGTH; i++) {
+        if (result[i] === "correct") continue;
+        for (let j = 0; j < WORD_LENGTH; j++) {
+          if (!used[j] && guessChars[i] === targetChars[j]) {
+            result[i] = "present";
+            used[j] = true;
+            break;
+          }
+        }
+      }
+
+      // Kutuları ve klavyeyi renklendir
+      for (let i = 0; i < WORD_LENGTH; i++) {
+        const tile = document.getElementById(`tile-${currentRow}-${i}`);
+        tile.classList.add(result[i]);
+        updateKeyColor(guessChars[i], result[i]);
+      }
+
+      if (currentGuess === targetWord) {
+        isGameOver = true;
+        setTimeout(() => showEndModal(true), 450);
+        return;
+      }
+
+      currentRow++;
+      currentGuess = "";
+
+      if (currentRow >= MAX_ATTEMPTS) {
+        isGameOver = true;
+        setTimeout(() => showEndModal(false), 450);
+      }
+    }
+
+    function updateKeyColor(letter, status) {
+      const keyBtn = document.querySelector(`.key[data-key="${letter}"]`);
+      if (!keyBtn) return;
+
+      if (status === "correct") {
+        keyBtn.classList.remove("present", "absent");
+        keyBtn.classList.add("correct");
+      } else if (status === "present" && !keyBtn.classList.contains("correct")) {
+        keyBtn.classList.remove("absent");
+        keyBtn.classList.add("present");
+      } else if (status === "absent" && !keyBtn.classList.contains("correct") && !keyBtn.classList.contains("present")) {
+        keyBtn.classList.add("absent");
+      }
+    }
+
+    function showEndModal(won) {
+      document.getElementById("end-title").textContent = won ? "🎉 Tebrikler, Bildin!" : "😔 Tahmin Hakkın Bitti";
+      document.getElementById("end-message").textContent = won
+        ? `${currentRow + 1}. denemede doğru kelimeyi buldun.`
+        : "Aradığımız kelime buydu:";
+      document.getElementById("end-word").textContent = targetWord;
+      endModal.classList.remove("hidden");
+    }
+
+    // Fiziksel klavye desteği (Türkçe İ/I uyumlu)
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === "Backspace") {
+        handleInput("SİL");
+      } else if (e.key === "Enter") {
+        handleInput("GİR");
+      } else if (e.key.length === 1) {
+        const upper = toTurkishUpper(e.key);
+        if (/^[ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ]$/.test(upper)) {
+          handleInput(upper);
+        }
+      }
     });
 
-    loadCuisine(0);
+    // Modal ve Buton Olayları
+    document.getElementById("start-game-btn").addEventListener("click", () => {
+      guideModal.classList.add("hidden");
+    });
+
+    document.getElementById("help-btn").addEventListener("click", () => {
+      guideModal.classList.remove("hidden");
+    });
+
+    document.getElementById("restart-btn").addEventListener("click", () => {
+      initGame();
+      showToast("Yeni gizli kelime seçildi!");
+    });
+
+    document.getElementById("play-again-btn").addEventListener("click", initGame);
+
+    // Oyunu başlat
+    initGame();
   </script>
 </body>
 </html>
