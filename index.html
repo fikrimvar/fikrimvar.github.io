@@ -120,8 +120,8 @@
       font-family: 'Courier New', Courier, monospace;
       font-size: 0.95rem;
       color: #a5f3fc;
-      min-height: 110px;
-      line-height: 1.5;
+      min-height: 130px;
+      line-height: 1.6;
     }
 
     .cursor {
@@ -141,23 +141,28 @@
     /* Butonlar */
     .controls {
       display: flex;
-      gap: 1rem;
+      gap: 0.8rem;
       justify-content: center;
       flex-wrap: wrap;
     }
 
     button {
-      padding: 0.8rem 1.5rem;
+      padding: 0.8rem 1.3rem;
       border: none;
       border-radius: 10px;
       font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.2s, box-shadow 0.2s;
+      transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
     }
 
     button:active {
       transform: scale(0.96);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .btn-primary {
@@ -166,7 +171,7 @@
       box-shadow: 0 4px 15px rgba(168, 85, 247, 0.4);
     }
 
-    .btn-primary:hover {
+    .btn-primary:hover:not(:disabled) {
       box-shadow: 0 6px 20px rgba(168, 85, 247, 0.6);
     }
 
@@ -194,10 +199,10 @@
 <body>
 
   <div class="container">
-    <span class="badge">✨ AI & Akış Odaklı Geliştirme</span>
+    <span class="badge">✨ Açık Kaynak AI // Akış Odaklı</span>
     <h1>Vibe Coding</h1>
     <p class="subtitle">
-      Sözdizimine takılma, fikre odaklan. Yapay zeka ile ritmi yakala, hayalindeki ürünü dakikalar içinde gerçeğe dönüştür.
+      Sözdizimine takılma, fikre odaklan. Açık kaynak yapay zeka ile her tıklamada yeni bir proje fikri üret, anında kodlamaya başla.
     </p>
 
     <div class="terminal">
@@ -205,7 +210,7 @@
         <span class="dot red"></span>
         <span class="dot yellow"></span>
         <span class="dot green"></span>
-        <span class="terminal-title">vibe-agent ~ zsh</span>
+        <span class="terminal-title">open-source-ai ~ zsh</span>
       </div>
       <div class="terminal-body">
         <span id="prompt-text"></span><span class="cursor"></span>
@@ -213,44 +218,81 @@
     </div>
 
     <div class="controls">
-      <button class="btn-primary" id="new-vibe-btn">⚡ Yeni Prompt Üret</button>
+      <button class="btn-primary" id="new-vibe-btn">⚡ Yapay Zeka ile Üret</button>
+      <button class="btn-secondary" id="copy-btn">📋 Kopyala</button>
       <button class="btn-secondary" id="theme-btn">🎧 Lo-Fi Modu: Kapalı</button>
     </div>
   </div>
 
   <script>
-    const prompts = [
-      "> prompt: 'Bana gece yarısı temalı minimalist bir pomodoro sayacı yap.'\n✓ Bileşenler oluşturuldu. Akış başladı...",
-      "> prompt: 'Kullanıcı verilerini analiz eden şık bir dashboard tasarla.'\n✓ Tailwind & grafik motoru bağlandı. Hazır!",
-      "> prompt: 'Sadece fikrimi anlatıyorum, sen temiz ve hızlı kodu yaz.'\n✓ Mimari kuruldu, bug'lar temizlendi. İyi eğlenceler!",
-      "> prompt: 'Retro synthwave havasında bir müzik çalar arayüzü kodla.'\n✓ Neon gölgeler ve ses dalgaları eklendi."
+    const fallbackPrompts = [
+      "Tek HTML dosyasında çalışan, tarayıcı hafızasını kullanan neon temalı bir kanban görev panosu tasarla.",
+      "Web Audio API kullanarak klavye tuşlarıyla çalınabilen minimalist bir retro synthesizer arayüzü kodla.",
+      "Sürükle-bırak ile çalışan, CSS Grid tabanlı canlı bir web arayüzü prototipi oluştur."
     ];
 
     const promptTextEl = document.getElementById('prompt-text');
     const newVibeBtn = document.getElementById('new-vibe-btn');
+    const copyBtn = document.getElementById('copy-btn');
     const themeBtn = document.getElementById('theme-btn');
 
-    let currentIndex = 0;
     let typingTimer;
+    let currentCleanPrompt = "";
 
-    function typeWriter(text, i = 0) {
+    function typeWriter(fullText, cleanPrompt, i = 0) {
       clearTimeout(typingTimer);
+      currentCleanPrompt = cleanPrompt;
       if (i === 0) promptTextEl.innerHTML = '';
 
-      if (i < text.length) {
-        const char = text.charAt(i) === '\n' ? '<br><br>' : text.charAt(i);
+      if (i < fullText.length) {
+        const char = fullText.charAt(i) === '\n' ? '<br><br>' : fullText.charAt(i);
         promptTextEl.innerHTML += char;
-        typingTimer = setTimeout(() => typeWriter(text, i + 1), 28);
+        typingTimer = setTimeout(() => typeWriter(fullText, cleanPrompt, i + 1), 22);
       }
     }
 
-    // Sayfa açıldığında ilk yazıyı başlat
-    typeWriter(prompts[currentIndex]);
+    async function generateAIPrompt() {
+      newVibeBtn.disabled = true;
+      newVibeBtn.textContent = "⏳ AI Düşünüyor...";
+      clearTimeout(typingTimer);
+      promptTextEl.innerHTML = "> open-source-ai bağlanıyor...<br><br>✓ Yeni vibe coding fikri sentezleniyor...";
+
+      try {
+        const seed = Math.floor(Math.random() * 1000000);
+        const systemInstruction = "Sen yaratıcı bir yazılım mimarısın. Kullanıcının bir yapay zeka kodlama aracına (Cursor, Claude, ChatGPT vb.) yapıştırıp tek seferde etkileyici bir web uygulaması yaptırabileceği Türkçe, net ve yaratıcı bir 'vibe coding' proje promptu yaz. Sadece prompt metnini döndür, giriş veya açıklama yazma. Maksimum 2 cümle olsun.";
+        const url = `https://pollinations.ai{encodeURIComponent(systemInstruction)}?seed=${seed}&model=openai`;
+
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("API yanıt vermedi");
+
+        const aiText = (await response.text()).trim().replace(/^["']|["']$/g, '');
+        const formatted = `> prompt: '${aiText}'\n✓ Açık kaynak AI tarafından üretildi. Kopyalayıp kodlamaya başla!`;
+        typeWriter(formatted, aiText);
+      } catch (error) {
+        const randomFallback = fallbackPrompts[Math.floor(Math.random() * fallbackPrompts.length)];
+        const formatted = `> prompt: '${randomFallback}'\n✓ Çevrimdışı yedek havuzdan getirildi.`;
+        typeWriter(formatted, randomFallback);
+      } finally {
+        newVibeBtn.disabled = false;
+        newVibeBtn.textContent = "⚡ Yapay Zeka ile Üret";
+      }
+    }
+
+    // Sayfa açıldığında ilk AI promptunu üret
+    generateAIPrompt();
 
     // Yeni prompt butonu
-    newVibeBtn.addEventListener('click', () => {
-      currentIndex = (currentIndex + 1) % prompts.length;
-      typeWriter(prompts[currentIndex]);
+    newVibeBtn.addEventListener('click', generateAIPrompt);
+
+    // Kopyala butonu
+    copyBtn.addEventListener('click', () => {
+      if (!currentCleanPrompt) return;
+      navigator.clipboard.writeText(currentCleanPrompt);
+      const originalText = copyBtn.textContent;
+      copyBtn.textContent = "✅ Kopyalandı!";
+      setTimeout(() => {
+        copyBtn.textContent = originalText;
+      }, 2000);
     });
 
     // Tema değiştirici
