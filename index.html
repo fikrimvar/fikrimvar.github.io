@@ -3,247 +3,96 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vibe Coding // Akışta Kal</title>
+  <title>Dünya Mutfağı // Hangi Ülkede Ne Yenir?</title>
   <style>
-    :root {
-      --bg-color: #09090b;
-      --card-bg: rgba(24, 24, 27, 0.75);
-      --border-color: rgba(168, 85, 247, 0.3);
-      --primary: #a855f7;
-      --secondary: #06b6d4;
-      --text-main: #f4f4f5;
-      --text-muted: #a1a1aa;
-    }
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body {
-      background-color: var(--bg-color);
-      color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.8s ease;
-      background-image: radial-gradient(circle at 15% 20%, rgba(168, 85, 247, 0.15), transparent 35%), radial-gradient(circle at 85% 80%, rgba(6, 182, 212, 0.15), transparent 35%);
-    }
-    .container {
-      width: 90%;
-      max-width: 720px;
-      padding: 2.5rem;
-      background: var(--card-bg);
-      border: 1px solid var(--border-color);
-      border-radius: 20px;
-      backdrop-filter: blur(12px);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
-      text-align: center;
-      transition: all 0.5s ease;
-    }
-    .badge {
-      display: inline-block;
-      padding: 0.35rem 0.9rem;
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: var(--secondary);
-      background: rgba(6, 182, 212, 0.1);
-      border: 1px solid rgba(6, 182, 212, 0.3);
-      border-radius: 999px;
-      margin-bottom: 1.2rem;
-    }
-    h1 {
-      font-size: 2.8rem;
-      font-weight: 800;
-      background: linear-gradient(to right, #c084fc, #22d3ee);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 0.8rem;
-    }
-    p.subtitle { color: var(--text-muted); font-size: 1.1rem; line-height: 1.6; margin-bottom: 2rem; }
-    .terminal { background: #0d0d10; border: 1px solid #27272a; border-radius: 12px; text-align: left; overflow: hidden; margin-bottom: 2rem; }
-    .terminal-header { background: #18181b; padding: 0.6rem 1rem; display: flex; align-items: center; gap: 0.5rem; border-bottom: 1px solid #27272a; }
-    .dot { width: 12px; height: 12px; border-radius: 50%; }
-    .dot.red { background: #ef4444; }
-    .dot.yellow { background: #eab308; }
-    .dot.green { background: #22c55e; }
-    .terminal-title { margin-left: auto; font-size: 0.75rem; color: var(--text-muted); font-family: monospace; }
-    .terminal-body { padding: 1.2rem; font-family: monospace; font-size: 0.95rem; color: #a5f3fc; min-height: 130px; line-height: 1.6; }
-    .cursor { display: inline-block; width: 8px; height: 16px; background: var(--primary); animation: blink 1s infinite; vertical-align: middle; }
-    @keyframes blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
-    .controls { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; }
-    button { padding: 0.8rem 1.3rem; border: none; border-radius: 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
-    button:active { transform: scale(0.96); }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-primary { background: linear-gradient(135deg, var(--primary), #7e22ce); color: white; }
-    .btn-secondary { background: #27272a; color: var(--text-main); border: 1px solid #3f3f46; }
-    .btn-secondary:hover { background: #3f3f46; }
-    body.lofi-mode {
-      --primary: #f43f5e;
-      --secondary: #fb923c;
-      --border-color: rgba(244, 63, 94, 0.5);
-      background-color: #140912;
-      background-image: radial-gradient(circle at 20% 25%, rgba(244, 63, 94, 0.28), transparent 45%), radial-gradient(circle at 80% 75%, rgba(251, 146, 60, 0.25), transparent 45%);
-    }
-    body.lofi-mode h1 { background: linear-gradient(to right, #fb7185, #fdba74); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    body { background: #0f172a; color: #f8fafc; min-height: 100vh; padding: 2rem 1rem; }
+    .container { max-width: 800px; margin: 0 auto; text-align: center; }
+    h1 { font-size: 2.2rem; color: #38bdf8; margin-bottom: 0.5rem; }
+    p.sub { color: #94a3b8; margin-bottom: 1.8rem; }
+    .controls { display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; margin-bottom: 2rem; }
+    select, button { padding: 0.85rem 1.2rem; font-size: 1rem; border-radius: 10px; border: 1px solid #334155; }
+    select { background: #1e293b; color: white; min-width: 240px; cursor: pointer; }
+    button { background: #38bdf8; color: #0f172a; font-weight: 700; border: none; cursor: pointer; }
+    button:hover { background: #7dd3fc; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 1.8rem; text-align: left; line-height: 1.7; }
+    .card-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; border-bottom: 1px solid #334155; padding-bottom: 1rem; }
+    .card-header img { width: 54px; border-radius: 6px; }
+    .card-header h2 { font-size: 1.5rem; color: #fbbf24; }
+    .card p { color: #e2e8f0; font-size: 1.02rem; }
+    .wiki-link { display: inline-block; margin-top: 1.2rem; color: #38bdf8; text-decoration: none; font-weight: 600; }
+    .wiki-link:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
   <div class="container">
-    <span class="badge">✨ Açık Kaynak AI // Akış Odaklı</span>
-    <h1>Vibe Coding</h1>
-    <p class="subtitle">Sözdizimine takılma, fikre odaklan. Açık kaynak yapay zeka ile her tıklamada yeni bir proje fikri üret, anında kodlamaya başla.</p>
-    <div class="terminal">
-      <div class="terminal-header">
-        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
-        <span class="terminal-title">open-source-ai ~ zsh</span>
-      </div>
-      <div class="terminal-body"><span id="prompt-text"></span><span class="cursor"></span></div>
-    </div>
+    <h1>🌍 Hangi Ülkede Ne Yenir?</h1>
+    <p class="sub">Ülke seçin; açık kaynak Wikipedia veritabanından o ülkenin mutfak kültürü ve meşhur yemekleri otomatik gelsin.</p>
     <div class="controls">
-      <button class="btn-primary" id="new-vibe-btn">⚡ Yapay Zeka ile Üret</button>
-      <button class="btn-secondary" id="copy-btn">📋 Kopyala</button>
-      <button class="btn-secondary" id="theme-btn">🎧 Lo-Fi Modu: Kapalı</button>
+      <select id="country-select"></select>
+      <button id="random-btn">🎲 Rastgele Ülke</button>
     </div>
+    <div class="card" id="result-card">Yükleniyor...</div>
   </div>
+
   <script>
-    const fallbackPrompts = [
-      "Tek HTML dosyasında çalışan, tarayıcı hafızasını kullanan neon temalı bir kanban görev panosu tasarla.",
-      "Web Audio API kullanarak klavye tuşlarıyla çalınabilen minimalist bir retro synthesizer arayüzü kodla.",
-      "Sürükle-bırak ile çalışan, CSS Grid tabanlı canlı bir web arayüzü prototipi oluştur."
+    const countries = [
+      { code: "TR", name: "Türkiye", wiki: "Türk_mutfağı" },
+      { code: "IT", name: "İtalya", wiki: "İtalyan_mutfağı" },
+      { code: "JP", name: "Japonya", wiki: "Japon_mutfağı" },
+      { code: "MX", name: "Meksika", wiki: "Meksika_mutfağı" },
+      { code: "FR", name: "Fransa", wiki: "Fransız_mutfağı" },
+      { code: "IN", name: "Hindistan", wiki: "Hint_mutfağı" },
+      { code: "GR", name: "Yunanistan", wiki: "Yunan_mutfağı" },
+      { code: "ES", name: "İspanya", wiki: "İspanyol_mutfağı" },
+      { code: "KR", name: "Güney Kore", wiki: "Kore_mutfağı" },
+      { code: "TH", name: "Tayland", wiki: "Tayland_mutfağı" },
+      { code: "CN", name: "Çin", wiki: "Çin_mutfağı" },
+      { code: "LB", name: "Lübnan", wiki: "Lübnan_mutfağı" },
+      { code: "AR", name: "Arjantin", wiki: "Arjantin_mutfağı" },
+      { code: "DE", name: "Almanya", wiki: "Alman_mutfağı" },
+      { code: "GE", name: "Gürcistan", wiki: "Gürcü_mutfağı" }
     ];
-    const promptTextEl = document.getElementById("prompt-text");
-    const newVibeBtn = document.getElementById("new-vibe-btn");
-    const copyBtn = document.getElementById("copy-btn");
-    const themeBtn = document.getElementById("theme-btn");
-    let typingTimer;
-    let currentCleanPrompt = "";
 
-    function typeWriter(fullText, cleanPrompt, i = 0) {
-      clearTimeout(typingTimer);
-      currentCleanPrompt = cleanPrompt;
-      if (i === 0) promptTextEl.innerHTML = "";
-      if (i < fullText.length) {
-        promptTextEl.innerHTML += fullText.charAt(i) === "\n" ? "<br><br>" : fullText.charAt(i);
-        typingTimer = setTimeout(() => typeWriter(fullText, cleanPrompt, i + 1), 22);
-      }
-    }
+    const selectEl = document.getElementById("country-select");
+    const cardEl = document.getElementById("result-card");
+    const randomBtn = document.getElementById("random-btn");
 
-    async function generateAIPrompt() {
-      newVibeBtn.disabled = true;
-      newVibeBtn.textContent = "⏳ AI Düşünüyor...";
-      clearTimeout(typingTimer);
-      promptTextEl.innerHTML = "> open-source-ai bağlanıyor...<br><br>✓ Yeni vibe coding fikri sentezleniyor...";
+    countries.forEach((c, index) => {
+      const opt = document.createElement("option");
+      opt.value = index;
+      opt.textContent = c.name;
+      selectEl.appendChild(opt);
+    });
+
+    async function loadCuisine(index) {
+      const country = countries[index];
+      cardEl.innerHTML = "<p>Açık kaynak veriler getiriliyor...</p>";
       try {
-        const seed = Math.floor(Math.random() * 1000000);
-        const promptQuery = "Sen yaratici bir yazilim mimarisin. Kullanicinin bir yapay zeka kodlama aracina yapistirip tek seferde etkileyici bir web uygulamasi yaptirabilecegi Turkce, net ve yaratici bir proje promptu yaz. Sadece prompt metnini dondur, giris yazma. Maksimum 2 cumle olsun.";
-        const apiUrl = "https://text.pollinations.ai/" + encodeURIComponent(promptQuery) + "?seed=" + seed;
-        const response = await fetch(apiUrl);
-        if (!response.ok) throw new Error("API hatasi");
-        const aiText = (await response.text()).trim().replace(/^["']|["']$/g, "");
-        typeWriter("> prompt: '" + aiText + "'\n✓ Açık kaynak AI tarafından üretildi. Kopyalayıp kodlamaya başla!", aiText);
+        const res = await fetch("https://wikipedia.org" + encodeURIComponent(country.wiki));
+        const data = await res.json();
+        const flagUrl = "https://flagcdn.com" + country.code.toLowerCase() + ".png";
+        cardEl.innerHTML = `
+          <div class="card-header">
+            <img src="${flagUrl}" alt="${country.name}" />
+            <h2>${country.name} Mutfağı</h2>
+          </div>
+          <p>${data.extract}</p>
+          <a class="wiki-link" href="${data.content_urls.desktop.page}" target="_blank">📖 Tüm yemek listesini ve detayları gör →</a>
+        `;
       } catch (e) {
-        const fallback = fallbackPrompts[Math.floor(Math.random() * fallbackPrompts.length)];
-        typeWriter("> prompt: '" + fallback + "'\n✓ Çevrimdışı yedek havuzdan getirildi.", fallback);
-      } finally {
-        newVibeBtn.disabled = false;
-        newVibeBtn.textContent = "⚡ Yapay Zeka ile Üret";
+        cardEl.innerHTML = "<p>Veri alınamadı, lütfen tekrar deneyin.</p>";
       }
     }
 
-    generateAIPrompt();
-    newVibeBtn.addEventListener("click", generateAIPrompt);
-
-    copyBtn.addEventListener("click", () => {
-      if (!currentCleanPrompt) return;
-      navigator.clipboard.writeText(currentCleanPrompt);
-      copyBtn.textContent = "✅ Kopyalandı!";
-      setTimeout(() => { copyBtn.textContent = "📋 Kopyala"; }, 2000);
+    selectEl.addEventListener("change", (e) => loadCuisine(e.target.value));
+    randomBtn.addEventListener("click", () => {
+      const rand = Math.floor(Math.random() * countries.length);
+      selectEl.value = rand;
+      loadCuisine(rand);
     });
 
-    let audioCtx = null;
-    let lofiInterval = null;
-    let noiseNode = null;
-    let isLofiOn = false;
-    let chordIndex = 0;
-
-    const chords = [
-      [174.61, 220.00, 261.63, 329.63],
-      [164.81, 196.00, 246.94, 293.66],
-      [146.83, 174.61, 220.00, 261.63],
-      [130.81, 164.81, 196.00, 246.94]
-    ];
-
-    function playChord(freqs) {
-      if (!audioCtx) return;
-      const now = audioCtx.currentTime;
-      freqs.forEach(freq => {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        const filter = audioCtx.createBiquadFilter();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq, now);
-        filter.type = "lowpass";
-        filter.frequency.setValueAtTime(650, now);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.035, now + 0.6);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
-        osc.connect(filter);
-        filter.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + 3.5);
-      });
-    }
-
-    function startRainAmbience() {
-      if (noiseNode) return;
-      const bufferSize = audioCtx.sampleRate * 2;
-      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-      noiseNode = audioCtx.createBufferSource();
-      noiseNode.buffer = buffer;
-      noiseNode.loop = true;
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = "bandpass";
-      filter.frequency.value = 800;
-      const gain = audioCtx.createGain();
-      gain.gain.value = 0.012;
-      noiseNode.connect(filter);
-      filter.connect(gain);
-      gain.connect(audioCtx.destination);
-      noiseNode.start();
-    }
-
-    function stopRainAmbience() {
-      if (noiseNode) {
-        try { noiseNode.stop(); } catch (e) {}
-        noiseNode.disconnect();
-        noiseNode = null;
-      }
-    }
-
-    function toggleLofiMusic(enable) {
-      clearInterval(lofiInterval);
-      if (enable) {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        startRainAmbience();
-        playChord(chords[chordIndex]);
-        lofiInterval = setInterval(() => {
-          chordIndex = (chordIndex + 1) % chords.length;
-          playChord(chords[chordIndex]);
-        }, 3600);
-      } else {
-        stopRainAmbience();
-      }
-    }
-
-    themeBtn.addEventListener("click", () => {
-      isLofiOn = !isLofiOn;
-      document.body.classList.toggle("lofi-mode", isLofiOn);
-      themeBtn.textContent = isLofiOn ? "🎧 Lo-Fi Modu: Açık" : "🎧 Lo-Fi Modu: Kapalı";
-      toggleLofiMusic(isLofiOn);
-    });
+    loadCuisine(0);
   </script>
 </body>
 </html>
